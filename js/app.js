@@ -61,6 +61,9 @@ controls.minDistance = 3;
 controls.maxDistance = 34;
 controls.maxPolarAngle = Math.PI / 2 - 0.03;
 controls.target.set(0, 0.55, 0);
+/* пользователь сам двигал камеру — тогда не перекадровываем при resize */
+let userMoved = false;
+controls.addEventListener('start', () => { userMoved = true; });
 
 const hemi = new THREE.HemisphereLight('#ffffff', '#c2c6cd', 1.05);
 scene.add(hemi);
@@ -110,7 +113,7 @@ scene.add(boat);
 /* ------------------------------------------------------------------ */
 const mats = [];
 
-new GLTFLoader().load('assets/model.glb', gltf => {
+new GLTFLoader().load('assets/model.glb?v=2', gltf => {
   const root = gltf.scene;
 
   /* линии в GLB — технические кривые (малиновые/циановые заготовки печати).
@@ -223,24 +226,29 @@ function applyColors() {
   const refurn = !furn.orig;
   const A = col.a;
   const B = col.b || (A ? shade(A, 0.68).getStyle() : null);
+  /* второй цвет пары — только если он реально задан в палитре */
+  const accent = col.b;
 
   mats.forEach(m => {
-    /* 1. возвращаем исходный цвет, но физические параметры остаются «плоскими» */
+    /* 1. всегда возвращаемся к цвету из файла */
     if (m.color && m.userData.origColor) m.color.copy(m.userData.origColor);
     m.needsUpdate = true;
 
-    const k = m.userData.key;
+    const k = m.userData.key || '';
 
-    /* 2. баллон и полоса — только если выбран цвет с сайта */
+    /* 2. баллон: в mark-boat.glb это ballon_centre / ballon_front,
+          в старой модели — /Ballon и /Ballon [imported] */
     if (recolour) {
       if (k === 'ballon') m.color.set(m.userData.dup ? B : A);
+      else if (k.indexOf('ballon') === 0) m.color.set(A);
       else if (k === 'red') m.color.set(B);
+      else if (k === 'concevic' && accent) m.color.set(accent);
     }
 
-    /* 3. фурнитура — только если выбран её цвет */
+    /* 3. фурнитура: ручки, крепления, ликтрос */
     if (refurn) {
-      if (k === 'furnitur' || k === 'ручки' || k === 'вксла') m.color.set(furn.a);
-      else if (k === 'tranec' || k === 'ликтрос' || k === 'концевики') m.color.set(furn.b || '#8a8d92');
+      if (k === 'furnitur' || k === 'furnitur_p2' || k === 'ручки' || k === 'вксла') m.color.set(furn.a);
+      else if (k === 'tranec' || k === 'ликтрос' || k === 'lictross' || k === 'концевики') m.color.set(furn.b || '#8a8d92');
     }
   });
 }
@@ -255,7 +263,7 @@ function frameDistance(box) {
   const vFov = THREE.MathUtils.degToRad(camera.fov);
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(camera.aspect, 0.2));
   const fov = Math.min(vFov, hFov);
-  return (radius / Math.sin(fov / 2)) * 1.08;
+  return (radius / Math.sin(fov / 2)) * 0.98;
 }
 
 function fitCamera(dur = 0) {
@@ -443,7 +451,9 @@ function resize() {
     lastAspect = a;
     camera.aspect = a;
     camera.updateProjectionMatrix();
-    /* ракурс пользователя не сбрасываем: только обновляем пропорции */
+    /* если камеру ещё не трогали, при смене пропорций перекадровываем:
+       иначе на узком экране лодка окажется за краем кадра */
+    if (!userMoved) fitCamera();
   }
 }
 requestAnimationFrame(tick);
