@@ -1,0 +1,13 @@
+# служебные файлы ОС и редакторов
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+
+# локальные артефакты и архивы
+__probe/
+.office-verify/
+*.zip
+
+# временные файлы
+*.log

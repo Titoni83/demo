@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mark 370 — 3D-конструктор лодки</title>
+<meta name="description" content="Соберите лодку Mark 370 в 3D: цвет баллона, фурнитура, дополнительное оснащение и цена в реальном времени.">
+<meta name="theme-color" content="#ec1c24">
+<link rel="stylesheet" href="css/app.css?v=11">
+</head>
+<body>
+<div class="app">
+  <section class="view" aria-label="3D-модель лодки Mark 370">
+    <header class="vh">
+      <div class="brand">
+        <img src="img/x-river-logo.svg?v=2" alt="X-RIVER" width="168" height="54">
+        <small>3D-конструктор</small>
+      </div>
+      <div class="head">
+        <h1 id="title">Mark 370</h1>
+        <p class="sum" id="summary" aria-live="polite">цвет: красный-серый · без доп. опций</p>
+      </div>
+    </header>
+
+    <canvas id="canvas" role="img" aria-label="3D-модель лодки Mark 370, вращается мышью"></canvas>
+    <div class="load" id="load"><span></span>Загружаем 3D-модель…</div>
+<noscript><div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;z-index:20">Для 3D-конструктора нужен JavaScript. Включите его и обновите страницу.</div></noscript>
+
+    <div class="envs" role="group" aria-label="Сцена">
+      <button type="button" data-env="studio" aria-pressed="false">Студия</button>
+      <button type="button" data-env="water" class="on" aria-pressed="true">На воде</button>
+    </div>
+
+    <div class="tools" role="toolbar" aria-label="Управление видом">
+      <div class="views" id="views">
+        <button type="button" data-view="iso" title="Общий вид">3/4</button>
+        <button type="button" data-view="bow" title="Нос">Нос</button>
+        <button type="button" data-view="side" title="Борт">Борт</button>
+        <button type="button" data-view="stern" title="Корма">Корма</button>
+        <button type="button" data-view="top" title="Сверху">Сверху</button>
+        <button type="button" data-view="cockpit" title="Кокпит">Кокпит</button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="mRot" class="on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Вращение</button>
+      <button type="button" id="mAuto" aria-pressed="false" title="Медленный облёт"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 7 7M19 5v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Облёт</button>
+      <button type="button" id="mDim" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 17h18M3 14v6M21 14v6M7 17v-2M11 17v-3M15 17v-2M19 17v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Размеры</button>
+      <span id="zoomWrap"><button type="button" id="zOut" title="Отдалить" aria-label="Отдалить">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zIn" title="Приблизить" aria-label="Приблизить">+</button></span>
+      <button type="button" id="mShare" title="Скопировать ссылку на комплектацию" aria-label="Поделиться"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Комплектация">
+    <div class="scroll" id="scroll">
+      <section class="blk">
+        <h2><i>01</i>Модель</h2>
+        <div class="lineup" id="lineup">
+          <button type="button" class="lu on" aria-pressed="true"><b>Mark 370</b><span>3,73 м · 5 мест</span><small>НДНД</small></button>
+          <button type="button" class="lu" disabled><b>Mark 390</b><span>3,9 м</span><small>по запросу</small></button>
+          <button type="button" class="lu" disabled><b>Mark 420</b><span>4,2 м</span><small>по запросу</small></button>
+        </div>
+        <div class="model on">
+          <b id="mName">Mark 370</b>
+          <span id="mType">НДНД · овальный баллон</span>
+          <small id="mSize">3,73 м · 5 человек · до 700 кг</small>
+          <em id="mPrice"></em>
+        </div>
+        <p class="note" id="mNote"></p>
+        <p class="note"><b style="color:var(--ink)">В базовой комплектации:</b></p>
+        <ul class="base" id="mBase"></ul>
+      </section>
+
+      <section class="blk">
+        <h2><i>02</i>Цвет лодки</h2>
+        <div class="colors zone" id="colors" role="radiogroup" aria-label="Цвет лодки"></div>
+        <p class="note" id="colorName">красный-серый</p>
+      </section>
+
+      <section class="blk">
+        <h2><i>03</i>Цвет фурнитуры</h2>
+        <div class="furn" id="furn" role="radiogroup" aria-label="Цвет фурнитуры"></div>
+      </section>
+
+      <section class="blk">
+        <h2><i>04</i>Мотор</h2>
+        <div class="chips" id="motors" role="radiogroup" aria-label="Мощность мотора"></div>
+        <p class="note" id="motorNote">Рекомендуемая мощность — 10–15 л.с., максимум 20 л.с., вес мотора до 52 кг.</p>
+      </section>
+
+      <div id="groups"></div>
+
+      <section class="blk">
+        <h2><i>06</i>Характеристики</h2>
+        <details class="comp"><summary>Техническая информация</summary><ul id="specs"></ul></details>
+      </section>
+    </div>
+
+    <footer class="total">
+      <div class="trow"><span id="tlabel">Лодка с выбранными опциями</span><b id="total" aria-live="polite">0 ₽</b></div>
+      <div class="trow old" id="tOldRow" hidden><span>Без скидок</span><b id="tOld"></b></div>
+      <div class="trow disc" id="tDiscRow" hidden><span>Скидка 15% на доп. оборудование</span><b id="tDisc"></b></div>
+      <p class="tnote" id="tnote"></p>
+      <details class="comp"><summary>Состав комплектации</summary><ul id="comp"></ul></details>
+      <div class="tbtns">
+        <button type="button" class="btn ghost" id="pdf">Печать / PDF</button>
+        <button type="button" class="btn accent" id="lead">Узнать сроки и доставку</button>
+      </div>
+    </footer>
+  </aside>
+</div>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="leadForm">
+    <h3 id="dlgTitle">Узнать сроки и доставку</h3>
+    <p id="dlgDesc">Менеджер получит вашу комплектацию и перезвонит.</p>
+    <label>Имя<input name="name" type="text" required autocomplete="name"></label>
+    <label>Телефон<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+7 999 123-45-67" pattern="[+0-9()\\-\\s]{10,20}" title="Минимум 10 цифр, можно +7 и скобки"></label>
+    <p class="note" id="sumBox"></p>
+    <label class="chk"><input type="checkbox" name="agree" required> Согласен на обработку персональных данных</label>
+    <div class="tbtns"><button type="button" class="btn ghost" id="dlgClose">Отмена</button><button class="btn accent" type="submit">Отправить</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/config.js?v=6"></script>
+<script type="module" src="js/app.js?v=31"></script>
+</body>
+</html>

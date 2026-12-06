@@ -1,0 +1,200 @@
+/* Mark 370 — 3D-конструктор. Стили в палитре x-river.ru */
+:root{
+  --red:#ec1c24; --red-d:#c8151d; --red-l:#fde8e9;
+  --green:#008000; --green-bg:#ebf6e9;
+  --ink:#212121; --body:#333; --muted:#6b6b6b; --line:#e9e7e7; --line2:#e6e0d7;
+  --bg:#f7f8fa; --white:#fff;
+  --radius:12px;
+  --shadow:0 10px 30px rgba(17,17,17,.08);
+  --font:"Inter","Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 var(--font);color:var(--body);background:var(--white);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+s{color:var(--muted)}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:100%;height:100vh;height:100dvh;overflow:hidden}
+.panel{height:100%;min-height:0}
+
+/* ---------- сцена ---------- */
+.view{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:
+  radial-gradient(120% 90% at 50% 0%,#fff 0%,#f2f4f7 55%,#e8ebf0 100%)}
+.vh{position:absolute;inset:0 0 auto 0;z-index:3;display:flex;align-items:flex-start;gap:16px;padding:18px 22px;pointer-events:none}
+.vh>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+.brand img{display:block;width:auto;height:36px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:820px){.brand img{height:28px}}
+.vh h1{margin:0;font-size:20px;line-height:1.2;color:var(--ink);font-weight:700}
+.vh .sum{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.vh .head{margin-left:auto;text-align:right}
+
+#canvas{flex:1;min-height:0;width:100%;height:100%;display:block;cursor:grab}
+#canvas:active{cursor:grabbing}
+
+.load{position:absolute;inset:0;display:grid;place-content:center;gap:14px;justify-items:center;
+  background:rgba(247,248,250,.75);backdrop-filter:blur(2px);z-index:5;color:var(--muted);font-size:13px}
+.load span{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load[hidden]{display:none!important}
+
+.tools,.envs{position:absolute;z-index:3;display:flex;gap:6px;background:rgba(255,255,255,.9);
+  backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
+.tools{left:22px;right:22px;bottom:18px;flex-wrap:wrap;justify-content:center;row-gap:6px}
+.envs{right:22px;top:86px;bottom:auto}
+.tools button,.envs button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:0;border-radius:9px;
+  background:transparent;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.tools button:hover,.envs button:hover{background:var(--bg)}
+.tools button.on,.envs button.on{background:var(--red);color:#fff}
+.tools svg{width:17px;height:17px}
+.tools .sep{width:1px;background:var(--line);margin:4px 3px}
+#mShare{color:var(--muted)}
+#zoomWrap{display:inline-flex;align-items:center;gap:0;border-radius:9px;background:var(--bg)}
+#zoomWrap button{min-width:34px;justify-content:center;padding:0 8px;font-size:18px;font-weight:700}
+#zoomVal{font-size:12px;color:var(--muted);min-width:42px;text-align:center}
+
+/* ---------- панель ---------- */
+.panel{display:flex;flex-direction:column;min-height:0;background:var(--white);border-left:1px solid var(--line)}
+.scroll{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.blk{padding:20px 22px;border-bottom:1px solid var(--line)}
+.blk:last-child{border-bottom:0}
+h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+h2 i{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:6px;background:var(--red-l);
+  color:var(--red);font-style:normal;font-size:11px;letter-spacing:0}
+h2 .cnt{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted)}
+.note{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.model{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.model.on{border-color:var(--red)}
+.model b{display:block;font-size:17px;color:var(--ink)}
+.model span{display:block;font-size:12.5px;color:var(--muted)}
+.model small{display:block;margin-top:2px;font-size:12.5px;color:var(--body)}
+.model em{display:block;margin-top:8px;font-style:normal;font-weight:800;font-size:18px;color:var(--red)}
+.base{margin:6px 0 0;padding-left:18px;font-size:13px}
+.base li{margin:2px 0}
+
+/* цвет сваты */
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.colors button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 6px 7px;border:1px solid var(--line);
+  border-radius:10px;background:var(--white);cursor:pointer;transition:.15s;font-size:11.5px;line-height:1.15;text-align:center;color:var(--body)}
+.colors button i{display:block;width:100%;height:30px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.colors button:hover{border-color:#c9ccd2}
+.colors button[aria-pressed="true"],.colors button[aria-checked="true"]{border-color:var(--red);box-shadow:0 0 0 2px var(--red-l);color:var(--ink);font-weight:600}
+.colors button[aria-checked="true"]::after{content:"";position:absolute;top:6px;right:6px;width:14px;height:14px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l4 4L19 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.colors.zone button i{height:26px}
+
+/* переключатель зон */
+.furn{display:flex;gap:6px;flex-wrap:wrap}
+.furn button{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--white);cursor:pointer;font-size:12.5px}
+.furn button i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.furn button.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red-l)}
+
+.lineup{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.lu{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--white);text-align:left;cursor:pointer}
+.lu b{font-size:13px;color:var(--ink)}
+.lu span{font-size:12px;color:var(--muted)}
+.lu.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red-l)}
+.lu.on b{color:var(--red)}
+.lu small{font-size:11px;color:var(--muted)}
+
+/* опции */
+.opt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;width:100%;padding:11px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--white);text-align:left;cursor:pointer;margin-bottom:6px;transition:.15s}
+.opt:hover{border-color:#c9ccd2}
+.opt b{font-size:13.5px;color:var(--ink);font-weight:600}
+.opt em{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.opt small{grid-column:1/-1;font-size:11.5px;color:var(--muted)}
+.opt .sw{position:relative;width:38px;height:22px;border-radius:11px;background:#e3e5e9;transition:.18s;justify-self:end;grid-row:1;align-self:center}
+.opt .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.opt[aria-pressed="true"]{border-color:var(--red)}
+.opt[aria-pressed="true"] .sw{background:var(--red)}
+.opt[aria-pressed="true"] .sw::after{transform:translateX(16px)}
+.opt[aria-pressed="true"] b{color:var(--red)}
+.opt:disabled{opacity:.5;cursor:not-allowed}
+
+/* итог */
+.total{border-top:1px solid var(--line);padding:14px 22px 18px;background:var(--white);box-shadow:0 -8px 20px rgba(17,17,17,.04)}
+.trow{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
+.trow b{font-size:22px;color:var(--ink);font-weight:800}
+.trow.old{margin-top:2px}
+.trow.old b{font-size:13px;color:var(--muted);font-weight:500;text-decoration:line-through}
+.trow.disc{color:var(--green);font-weight:600}
+.trow.disc b{color:var(--green);font-size:13px;font-weight:700;text-decoration:none}
+.tnote{margin:6px 0 10px;font-size:12px;color:var(--muted)}
+.comp{margin-bottom:10px;font-size:12.5px}
+.comp summary{cursor:pointer;color:var(--muted);padding:4px 0}
+.comp ul{margin:6px 0 0;padding-left:18px;max-height:340px;overflow:auto}
+.comp li{margin:3px 0;display:flex;justify-content:space-between;gap:10px}
+.comp li span:last-child{white-space:nowrap;color:var(--ink)}
+.tbtns{display:grid;grid-template-columns:1fr 1.35fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;
+  font-weight:700;font-size:14px;cursor:pointer;transition:.15s}
+.btn.ghost{background:var(--white);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:#c9ccd2}
+.btn.accent{background:var(--red);color:#fff;box-shadow:0 6px 16px rgba(236,28,36,.28)}
+.btn.accent:hover{background:var(--red-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* диалог */
+.dlg{width:min(420px,92vw);border:0;border-radius:16px;padding:0;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.dlg::backdrop{background:rgba(17,17,17,.45)}
+.dlg form{padding:22px}
+.dlg h3{margin:0 0 4px;font-size:18px;color:var(--ink)}
+.dlg p{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.dlg label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:10px}
+.dlg input[type=text],.dlg input[type=tel]{width:100%;margin-top:5px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-weight:400}
+.dlg input:focus{outline:2px solid var(--red-l);border-color:var(--red)}
+.dlg .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:12px;color:var(--body)}
+.dlg .chk input{margin-top:2px}
+.dlg .tbtns{margin-top:8px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1080px){
+  .app{grid-template-columns:minmax(0,1fr) 380px}
+  .vh h1{font-size:17px}
+}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;min-height:100dvh}
+  .view{height:62vh;min-height:380px}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  .vh{padding:12px 14px}
+  .vh h1{font-size:15px}
+  .vh .head{display:none}
+  .tools{left:8px;right:8px;bottom:8px;padding:5px;gap:3px}
+  .tools button{padding:0 8px;font-size:12px;min-height:32px}
+  .tools button svg{width:15px;height:15px}
+  .envs{right:8px;bottom:auto;top:64px}
+  .blk{padding:16px}
+  .total{padding:12px 16px 16px}
+}
+@media print{
+  .tools,.envs,.vh{display:none}
+}
+
+@media (max-width:1100px){.envs{top:auto;bottom:150px;right:14px}}
+
+/* логотип X-RIVER: белые буквы читаются только на цветном фоне —
+   в шапке сцены под ним лёгкая тёмная плашка */
+.vh .brand{padding:4px 14px 4px 10px!important;border-radius:12px!important;background:#22262c!important;box-shadow:0 6px 16px rgba(17,17,17,.22)!important}
+.vh .brand small{color:#c3c8cf!important;letter-spacing:.09em}
+.tools button:disabled{opacity:.45;cursor:not-allowed}
+
+/* заголовок читается и на светлом фоне, и на тёмной воде */
+.vh .head{padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);box-shadow:0 6px 16px rgba(17,17,17,.10)}
+.vh .head .sum{color:#4a4f57}
+
+/* строки скидок скрываются, когда опций нет */
+.trow[hidden]{display:none!important}
+@media (max-width:480px){
+  .tools{gap:2px;padding:4px;border-radius:12px}
+  .tools button{min-height:30px;padding:0 7px;font-size:11px;gap:4px}
+  .tools svg{width:13px;height:13px}
+  .tools .sep{display:none}
+  #views button{padding:0 5px;font-size:11px}
+  #zoomVal{min-width:34px;font-size:11px}
+  .envs{padding:4px}
+  .envs button{min-height:30px;padding:0 9px;font-size:11.5px}
+}
